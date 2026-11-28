@@ -1,8 +1,6 @@
-version: '3.8'
-
 services:
   frontend:
-    image: fasiha21/frontend:latest
+    build: ./Frontend
     container_name: paw_track_frontend
     ports:
       - "80:80"
@@ -11,8 +9,36 @@ services:
     restart: always
 
   backend:
-    image: fasiha21/backend:latest
+    build: ./Backend
     container_name: paw_track_backend
     ports:
       - "8080:80"
     restart: always
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/alert_rules.yml:/etc/prometheus/alert_rules.yml
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    ports:
+      - "9100:9100"
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
